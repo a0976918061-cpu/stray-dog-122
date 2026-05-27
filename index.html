@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺灣遊蕩犬分析 | 數據專題</title>
+    
+    <!-- 引入專業庫 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --primary: #ff6b00; --bg: #121212; --card-bg: #1e1e1e; --text: #e0e0e0; }
+        body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; }
+        
+        /* 全螢幕標題 */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: radial-gradient(circle, #2c1a0a 0%, #121212 100%); }
+        .hero h1 { font-size: 4rem; color: var(--primary); margin: 0; letter-spacing: 5px; }
+        .hero p { font-size: 1.2rem; opacity: 0.8; margin-top: 20px; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 100px 20px; }
+        
+        /* 質感前言卡片 */
+        .glass-card { background: var(--card-bg); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.4); line-height: 2; margin-bottom: 80px; }
+        
+        /* 地圖區域 */
+        #map { height: 600px; width: 100%; border-radius: 20px; filter: grayscale(0.8) invert(1) contrast(0.9); margin-top: 30px; border: 1px solid var(--primary); }
+        .map-section { position: relative; }
+        
+        /* 數據排行區域 */
+        .chart-section { margin-top: 120px; }
+        canvas { background: rgba(255,255,255,0.02); padding: 20px; border-radius: 15px; }
+
+        /* 分析框 */
+        .analysis-box { margin-top: 30px; padding: 25px; border-left: 4px solid var(--primary); background: rgba(255, 107, 0, 0.05); font-size: 1rem; border-radius: 0 10px 10px 0; }
+        b { color: var(--primary); }
+
+        footer { text-align: center; padding: 50px; font-size: 0.9rem; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <h1>臺灣遊蕩犬分析</h1>
+    <p>陳陳妤 專題報導</p>
+    <div style="margin-top: 50px; font-size: 2rem; animation: bounce 2s infinite;">↓</div>
+</section>
+
+<div class="container">
+    <div class="glass-card preface-content">
+        本網頁致力於呈現 113 年臺灣各縣市遊蕩犬的分佈現況，旨在將「尊重生命、保護動物」的理念轉化為客觀的數據視覺化，協助大眾理解動保議題的社會意義 [1]。透過分析各地遊蕩犬總量與密度，能提供政府在絕育資源分配上的科學依據。本網頁數據主要引用自農業部『動物保護資訊網』113 年最新調查結果 [2, 3]，人口統計則源自內政部 112 年 12 月資料 [3]。我們期望透過這份動態報告，讓動物福祉成為公民生活的一部分，共同建立一個人犬和諧共處的友善社會。
+    </div>
+
+    <div class="map-section">
+        <h2 style="color:var(--primary); font-size: 2rem;">全臺遊蕩犬地理熱力分布</h2>
+        <div id="map"></div>
+        <div class="analysis-box map-analysis">
+            全臺遊蕩犬總量估計達 <b>141,584 隻</b> [4]。地圖顯示南臺灣為主要聚集熱區，<b>臺南市</b>與<b>嘉義縣</b>分別以 <b>19,990</b> 與 <b>16,944</b> 隻位居全台前二 [3, 4]。這反映出中南部廣大的農耕區與城鄉邊際，提供了遊蕩犬較大的生存空間。針對熱區強化精準絕育與源頭管控，是目前改善流浪動物問題的首要任務。
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <h2 style="color:var(--primary); font-size: 2rem;">每百人遊蕩犬密度排行</h2>
+        <canvas id="densityChart"></canvas>
+        <div class="analysis-box chart-analysis">
+            以密度而言，<b>臺東縣</b>每百人 <b>4.04</b> 隻遊蕩犬全台最高，<b>嘉義縣 3.50</b> 隻居次 [3, 4]。與<b>臺北市僅 0.08</b> 隻形成強烈對比。數據顯示，在人口較少、地理範圍廣闊的縣市，管理壓力負荷極重。資源配置應打破僅看總數的迷思，需因應各地「人犬比」彈性調整，才能有效降低衝突並維護福利。
+        </div>
+    </div>
+</div>
+
+<footer>
+    數據來源：農業部動物保護資訊網 113 年調查結果 [2, 4]
+</footer>
+
+<script>
+    // 來源數據整理 [3, 4]
+    const data = [
+        { city: "臺南市", lat: 23.1, lng: 120.3, count: 19990, rate: 1.07 },
+        { city: "嘉義縣", lat: 23.4, lng: 120.5, count: 16944, rate: 3.50 },
+        { city: "高雄市", lat: 22.7, lng: 120.4, count: 10200, rate: 0.37 },
+        { city: "屏東縣", lat: 22.5, lng: 120.5, count: 10024, rate: 1.26 },
+        { city: "新北市", lat: 24.9, lng: 121.5, count: 9982, rate: 0.25 },
+        { city: "南投縣", lat: 23.9, lng: 120.9, count: 9644, rate: 2.02 },
+        { city: "臺東縣", lat: 22.9, lng: 121.0, count: 8551, rate: 4.04 },
+        { city: "臺中市", lat: 24.2, lng: 120.7, count: 8542, rate: 0.30 },
+        { city: "花蓮縣", lat: 23.8, lng: 121.4, count: 6983, rate: 2.20 },
+        { city: "臺北市", lat: 25.0, lng: 121.5, count: 1908, rate: 0.08 }
+    ];
+
+    // 初始化 Leaflet 地圖
+    const map = L.map('map', { scrollWheelZoom: false }).setView([23.7, 121.0], 7);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+
+    data.forEach(loc => {
+        const radius = Math.sqrt(loc.count) * 180;
+        L.circle([loc.lat, loc.lng], {
+            color: '#ff6b00', fillColor: '#ff6b00', fillOpacity: 0.5, radius: radius
+        }).addTo(map).bindPopup(`<b>${loc.city}</b><br>估計數：${loc.count.toLocaleString()} 隻`);
+    });
+
+    // 橫條圖：按密度排序 [4]
+    const sorted = [...data].sort((a,b) => b.rate - a.rate);
+    const ctx = document.getElementById('densityChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: sorted.map(d => d.city),
+            datasets: [{
+                label: '每百人遊蕩犬數',
+                data: sorted.map(d => d.rate),
+                backgroundColor: '#ff6b00',
+                borderRadius: 10
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#333' } }, y: { grid: { display: false } } } }
+    });
+
+    // GSAP 動畫優化
+    gsap.registerPlugin(ScrollTrigger);
+    
+    gsap.from(".preface-content", { scrollTrigger: ".preface-content", opacity: 0, y: 50, duration: 1 });
+    gsap.from(".map-analysis", { scrollTrigger: ".map-analysis", opacity: 0, x: -50, duration: 1 });
+    gsap.from(".chart-analysis", { scrollTrigger: ".chart-analysis", opacity: 0, x: 50, duration: 1 });
+</script>
+
+<style> @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} } </style>
+</body>
+</html>
